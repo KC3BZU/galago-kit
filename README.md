@@ -82,6 +82,12 @@ switches like this:
 
 Nothing else changes: the classes, functions and environment variables are the same.
 
+## Releases
+
+Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`, which checks that the tag
+matches the version in `pyproject.toml`, runs the tests and publishes to PyPI through a trusted
+publisher. No API token is stored in the repository.
+
 ## Tests
 
 ```
