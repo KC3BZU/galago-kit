@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "galago-kit"
+version = "0.1.0"
+description = "Small shared pieces for self-hosted LLM bots: one interface over Claude, Bedrock, OpenAI and local models, and per-model pricing for daily budgets."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "KC3BZU" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["llm", "anthropic", "claude", "openai", "ollama", "bedrock", "homelab", "budget"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Development Status :: 3 - Alpha",
+]
+
+[project.optional-dependencies]
+# The provider SDKs are imported only when that provider is used.
+anthropic = ["anthropic>=2.17"]
+bedrock = ["anthropic[bedrock]>=2.17"]
+openai = ["openai>=3.65"]
+all = ["anthropic[bedrock]>=2.17", "openai>=3.65"]
+test = ["pytest>=8"]
+
+[project.urls]
+Source = "https://github.com/KC3BZU/galago-kit"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
