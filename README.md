@@ -1,9 +1,19 @@
 # galago-kit
 
-Small shared pieces for self-hosted bots that call language models. It holds the code that
-[plex-ratingguard](https://github.com/KC3BZU/plex-ratingguard),
-[telegram-network-doctor](https://github.com/KC3BZU/telegram-network-doctor) and a homelab
-genome chat each used to keep a copy of.
+[![PyPI](https://img.shields.io/pypi/v/galago-kit?style=flat-square)](https://pypi.org/project/galago-kit/)
+[![Python](https://img.shields.io/pypi/pyversions/galago-kit?style=flat-square)](https://pypi.org/project/galago-kit/)
+[![CI](https://img.shields.io/github/actions/workflow/status/KC3BZU/galago-kit/ci.yml?style=flat-square&label=tests)](https://github.com/KC3BZU/galago-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/KC3BZU/galago-kit?style=flat-square)](https://github.com/KC3BZU/galago-kit/blob/main/LICENSE)
+
+**A tiny, dependency-free Python layer for calling Claude, Amazon Bedrock, OpenAI and local
+models (Ollama, vLLM, LM Studio) through one interface, with per-model cost estimates for
+daily budgets.**
+
+It is the shared code of two self-hosted Telegram bots,
+[plex-ratingguard](https://github.com/KC3BZU/plex-ratingguard) and
+[telegram-network-doctor](https://github.com/KC3BZU/telegram-network-doctor), and is built for
+the same kind of app: a small service that calls a model with tools, keeps its own approval
+and policy logic, and must never overspend.
 
 - **`galago_kit.providers`**: one interface over Claude (the Claude API and Amazon Bedrock),
   OpenAI (Responses API) and any OpenAI-compatible server (Ollama, vLLM, LM Studio, llama.cpp,
@@ -17,35 +27,72 @@ genome chat each used to keep a copy of.
 
 A galago is a bush baby.
 
+## At a glance
+
+| | |
+|---|---|
+| Install | `pip install "galago-kit[anthropic]==0.1.0"` (extras: `anthropic`, `bedrock`, `openai`, `all`) |
+| Python | 3.10 or newer; tested on every version from 3.10 to 3.15 |
+| Dependencies | None. A provider's SDK is imported only when that provider is used. |
+| Providers | `anthropic`, `bedrock`, `openai`, `openai-compatible`, `ollama` |
+| Tests | Run offline with stand-ins for the SDKs: no SDK, network or credentials needed |
+| Releases | Published to PyPI from GitHub Actions by a trusted publisher, with PyPI attestations; no API token in the repository |
+| License | MIT |
+
+## Is it the right fit?
+
+Use galago-kit when you want a small, readable adapter you can audit in one sitting, with
+tool calls, server-side web search (Claude and OpenAI), and cost accounting that errs high
+rather than low.
+
+Look elsewhere when you need:
+
+- **One provider only.** Its official SDK (`anthropic`, `openai`) is simpler.
+- **Dozens of providers, streaming, embeddings or a proxy server.** A larger gateway library
+  covers far more ground; galago-kit deliberately stays small.
+- **Agent frameworks** (memory, planning, chains). galago-kit only carries requests and
+  normalizes what comes back.
+
 ## Install
 
-```
+```sh
 pip install "galago-kit[anthropic]==0.1.0"     # Claude API
 pip install "galago-kit[bedrock]==0.1.0"       # Claude in Amazon Bedrock
 pip install "galago-kit[openai]==0.1.0"        # OpenAI, Ollama and other compatible servers
 pip install "galago-kit[all]==0.1.0"
 ```
 
-The package itself has no dependencies. Each provider's SDK is imported only when that
-provider is used. Pin an exact version: a release can change built-in rates, and your budgets
-depend on them.
+The package itself has no dependencies. Pin an exact version: a release can change built-in
+rates, and your budgets depend on them.
 
 ## Use
 
+This runs as pasted with `ANTHROPIC_API_KEY` set (a test in `tests/test_readme.py` runs it
+against a stand-in client, so it stays correct):
+
 ```python
+import os
+
 from galago_kit import pricing, providers
 
-def secret(name):            # env var, NAME_FILE or Docker secret; None when unset
+
+def secret(name):             # env var, NAME_FILE or Docker secret; None when unset
     return os.environ.get(name)
+
 
 llm = providers.make('anthropic', secret)          # or bedrock, openai, openai-compatible, ollama
 prices = pricing.Prices(free={llm.name} if providers.free(llm) else ())
 
 turn = llm.turn(model='claude-sonnet-5-5', system='Be brief.',
                 messages=[{'role': 'user', 'text': 'Is the NAS up?'}], max_tokens=500)
+print(turn.text)
 for attempt in turn.attempts:                      # more than one after a server-side fallback
     usd, how = prices.cost(attempt)                # how: 'rate', 'ceiling' or 'free'
+    print(f'{attempt.model}: ${usd:.4f} ({how})')
 ```
+
+Every failure raises `providers.ProviderError`; check its `kind` to decide whether to retry
+(`rate`, `unavailable`) or stop (`auth`, `bad_request`).
 
 Messages:
 
