@@ -5,18 +5,29 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "galago-kit"
 version = "0.1.0"
-description = "Small shared pieces for self-hosted LLM bots: one interface over Claude, Bedrock, OpenAI and local models, and per-model pricing for daily budgets."
+description = "Tiny, dependency-free Python interface over Claude, Amazon Bedrock, OpenAI and local models (Ollama, vLLM), with per-model cost estimates for daily budgets."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "KC3BZU" }]
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["llm", "anthropic", "claude", "openai", "ollama", "bedrock", "homelab", "budget"]
+keywords = ["llm", "anthropic", "claude", "openai", "ollama", "bedrock", "vllm", "llm-provider",
+            "multi-provider", "tool-calling", "token-cost", "budget", "self-hosted", "homelab"]
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent",
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
 [project.optional-dependencies]
@@ -28,7 +39,11 @@ all = ["anthropic[bedrock]>=2.17", "openai>=3.65"]
 test = ["pytest>=8"]
 
 [project.urls]
+Homepage = "https://github.com/KC3BZU/galago-kit"
+Documentation = "https://github.com/KC3BZU/galago-kit#readme"
 Source = "https://github.com/KC3BZU/galago-kit"
+Changelog = "https://github.com/KC3BZU/galago-kit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/KC3BZU/galago-kit/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
